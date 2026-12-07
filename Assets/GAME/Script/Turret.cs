@@ -52,3 +52,38 @@ public class Turret : MonoBehaviour
             }
         }
     }
+    
+    
+    private void Aim()
+    {
+        if (head == null) return;
+        Vector3 direction = target.transform.position - head.position;
+        direction.y = 0f; 
+        Quaternion targetRotation = Quaternion.LookRotation(direction) * Quaternion.Euler(0f, angleOffset, 0f);
+        head.rotation = Quaternion.Slerp(head.rotation, targetRotation, turnSpeed * Time.deltaTime);
+    }
+    private void Shoot()
+    {
+ 
+        if (projectilePrefab == null)
+        {
+            target.TakeDamage(damage);
+            return;
+        }
+        Vector3 start = transform.position + Vector3.up;
+        if (head != null)
+        {
+            start = head.position;
+        }
+        GameObject bullet = Instantiate(projectilePrefab, start, Quaternion.identity);
+        Projectile projectile = bullet.GetComponent<Projectile>();
+        projectile.Init(target, damage);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, range);
+    }
+}
+
